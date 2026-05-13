@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Handoff Checklist Marketplace</h1>
+<div class="filters">
+    <form method="GET" action="{{ url_for('index') }}">
+        <input type="text" name="q" placeholder="Search handoffs..." value="{{ search or '' }}">
+        <select name="category">
+            <option value="">All Categories</option>
+            {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id|string %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+</div>
+<div class="item-grid">
+    {% for item in items %}
+        <div class="card">
+            {% if item.photo %}
+                <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.title }}" class="card-img">
+            {% else %}
+                <div class="card-img-placeholder">📋</div>
+            {% endif %}
+            <div class="card-body">
+                <h3><a href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.title }}</a></h3>
+                <p class="card-category">{{ item.category.name }}</p>
+                <p class="card-price">{{ item.price }} credits</p>
+                <p class="card-seller">by {{ item.seller.username }}</p>
+            </div>
+        </div>
+    {% else %}
+        <p>No handoff checklists found. <a href="{{ url_for('post_item') }}">Post one!</a></p>
+    {% endfor %}
+</div>
+{% endblock %}

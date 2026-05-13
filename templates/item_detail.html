@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="detail">
+    <div class="detail-header">
+        <h1>{{ item.title }}</h1>
+        <span class="badge">{{ item.category.name }}</span>
+        {% if item.sold %}<span class="badge sold">Sold</span>{% endif %}
+    </div>
+    {% if item.photo %}
+        <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.title }}" class="detail-img">
+    {% endif %}
+    <div class="detail-meta">
+        <p><strong>Seller:</strong> {{ item.seller.username }}</p>
+        <p><strong>Price:</strong> {{ item.price }} credits</p>
+        <p><strong>Posted:</strong> {{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p><strong>Interested:</strong> {{ item.interests|length }} nurse(s)</p>
+    </div>
+    <div class="detail-description">
+        <h2>Description</h2>
+        <p>{{ item.description }}</p>
+    </div>
+    <div class="detail-actions">
+        {% if current_user.is_authenticated %}
+            {% if current_user.id != item.seller_id and not item.sold %}
+                <form action="{{ url_for('express_interest', item_id=item.id) }}" method="POST" style="display:inline;">
+                    <button class="btn btn-primary">I'm Interested</button>
+                </form>
+            {% endif %}
+            {% if current_user.id == item.seller_id and not item.sold %}
+                <form action="{{ url_for('mark_sold', item_id=item.id) }}" method="POST" style="display:inline;">
+                    <button class="btn btn-warning">Mark as Sold</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <p><a href="{{ url_for('login') }}">Log in</a> to express interest.</p>
+        {% endif %}
+        <a href="{{ url_for('item_pdf', item_id=item.id) }}" class="btn btn-secondary" target="_blank">📄 Download PDF</a>
+    </div>
+</div>
+{% endblock %}
